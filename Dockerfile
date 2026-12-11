@@ -28,9 +28,9 @@ USER appuser
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD curl -fsS http://127.0.0.1:8080/healthz || exit 1
+    CMD curl -fsS "http://127.0.0.1:${PORT:-8080}/healthz" || exit 1
 
 # One worker on purpose: jobs live in memory, so they must stay in one process.
 # Threads handle concurrent requests.
-CMD ["gunicorn", "-b", "0.0.0.0:8080", "--workers", "1", "--threads", "8", \
-     "--timeout", "600", "--graceful-timeout", "30", "app:app"]
+CMD gunicorn -b 0.0.0.0:${PORT:-8080} --workers 1 --threads 8 \
+     --timeout 600 --graceful-timeout 30 app:app
