@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071318">
+  <title>نزّل — تحميل فيديوهات بأعلى جودة</title>
+  <meta name="description" content="حمّل فيديوهات من يوتيوب وإنستجرام وتيك توك وفيسبوك وX بأعلى جودة متاحة، أو صوت MP3.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='fonts/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2314b8a6'/><path d='M50 24v34m0 0 14-14m-14 14L36 44M30 70h40' stroke='%23071318' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+      </span>
+      <span class="brand-text">نزّل</span>
+    </a>
+    <span class="brand-note">بدون إعلانات · بدون تسجيل</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <h1>حمّل أي فيديو<br><span class="grad">بأعلى جودة</span></h1>
+      <p class="lede">الصق رابط من يوتيوب، إنستجرام، تيك توك، فيسبوك، X، فيميو وأكتر — واختار الجودة اللي تناسبك.</p>
+    </section>
+
+    <form class="paste-card" id="form" novalidate>
+      <div class="field">
+        <input
+          id="url"
+          name="url"
+          type="url"
+          inputmode="url"
+          dir="ltr"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="https://..."
+          aria-label="رابط الفيديو"
+          required>
+        <button type="button" class="paste-btn" id="paste" aria-label="الصق من الحافظة" title="الصق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>
+          </svg>
+        </button>
+      </div>
+      <button class="primary" id="submit" type="submit">
+        <span class="label">افحص الرابط</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <div class="alert" id="alert" role="alert" hidden>
+      <span class="alert-icon" aria-hidden="true">!</span>
+      <div class="alert-body">
+        <p class="alert-title" id="alert-title"></p>
+        <p class="alert-hint" id="alert-hint"></p>
+      </div>
+    </div>
+
+    <!-- Video found: metadata + quality choice -->
+    <section class="card video-card" id="video-card" hidden>
+      <div class="video-top">
+        <div class="thumb-wrap">
+          <img id="thumb" class="thumb" alt="" loading="lazy">
+          <span class="duration" id="duration"></span>
+        </div>
+        <div class="video-meta">
+          <span class="chip" id="platform"></span>
+          <h2 class="video-title" id="title"></h2>
+          <p class="video-sub" id="uploader"></p>
+        </div>
+      </div>
+
+      <div class="quality-block">
+        <p class="block-label">اختار الجودة</p>
+        <div class="qualities" id="qualities" role="radiogroup" aria-label="الجودة"></div>
+      </div>
+
+      <button class="primary wide" id="download" type="button">
+        <span class="label">تحميل الفيديو</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+      <p class="fineprint">الحد الأقصى {{ max_duration_minutes }} دقيقة و{{ max_filesize_label }} للفيديو الواحد.</p>
+    </section>
+
+    <!-- Download in progress -->
+    <section class="card progress-card" id="progress-card" hidden aria-live="polite">
+      <div class="progress-head">
+        <span class="pulse" aria-hidden="true"></span>
+        <p class="stage" id="stage">بنبدأ التحميل...</p>
+        <span class="pct" id="pct">0%</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="bar"></div></div>
+      <div class="progress-foot">
+        <span id="speed"></span>
+        <span id="eta"></span>
+      </div>
+      <p class="progress-title" id="progress-title"></p>
+    </section>
+
+    <!-- Done -->
+    <section class="card done-card" id="done-card" hidden>
+      <div class="done-head">
+        <span class="check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5.5 5.5L20 6.5"/></svg>
+        </span>
+        <div>
+          <h2 class="done-title">الملف جاهز</h2>
+          <p class="done-name" id="done-name"></p>
+          <p class="done-sub" id="done-sub"></p>
+        </div>
+      </div>
+      <a class="primary wide as-link" id="save" href="#" download>
+        <span class="label">تحميل الملف</span>
+        <svg class="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </a>
+      <p class="fineprint">الملف بيتحذف من السيرفر بعد {{ file_ttl_minutes }} دقيقة، فاحفظه عندك على طول.</p>
+      <button class="ghost" id="again" type="button">فيديو تاني</button>
+    </section>
+
+    <!-- Empty state -->
+    <section class="features" id="features">
+      <div class="feature">
+        <span class="f-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="13" rx="2.5"/><path d="M8 21h8"/><path d="M12 8.5v5m0 0 2-2m-2 2-2-2"/></svg>
+        </span>
+        <p class="f-title">أعلى جودة متاحة</p>
+        <p class="f-sub">لحد 4K، مع دمج الصوت والصورة في ملف واحد.</p>
+      </div>
+      <div class="feature">
+        <span class="f-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+        </span>
+        <p class="f-title">صوت MP3</p>
+        <p class="f-sub">لو عايز الصوت بس، جودة 192 كيلوبت.</p>
+      </div>
+      <div class="feature">
+        <span class="f-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3.2c2.6 2.6 3.8 5.7 3.8 8.8s-1.2 6.2-3.8 8.8c-2.6-2.6-3.8-5.7-3.8-8.8S9.4 5.8 12 3.2z"/></svg>
+        </span>
+        <p class="f-title">من كل المنصات</p>
+        <p class="f-sub">يوتيوب، إنستجرام، تيك توك، فيسبوك، X، فيميو، ريديت وغيرها.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>استخدم الموقع للمحتوى اللي عندك حق تحميله بس. المحتوى المحمي بحقوق نشر مسؤوليتك.</p>
+    <p class="tiny">الموقع مش بيسجّل بيانات، والملفات بتتحذف تلقائيًا.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.git/
+.gitignore
+README.md
+downloads/
+data/
+*.log
+cookies.txt
+.env
+.venv/
+venv/

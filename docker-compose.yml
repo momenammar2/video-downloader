@@ -1,0 +1,23 @@
+services:
+  downloader:
+    build: .
+    container_name: video-downloader
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      # Put a reverse proxy in front for HTTPS (Caddy, Nginx, Traefik).
+      DOWNLOAD_DIR: /data/downloads
+      MAX_DURATION_SECONDS: "7200"     # 2 hours
+      MAX_FILESIZE_MB: "1024"          # 1 GB
+      MAX_CONCURRENT_JOBS: "2"
+      FILE_TTL_MINUTES: "60"
+      JOB_TTL_MINUTES: "120"
+      RATE_LIMIT_PER_10MIN: "12"
+      # Optional: cookies exported from a logged-in browser (Netscape format).
+      # COOKIES_FILE: /data/cookies.txt
+    volumes:
+      - ./data:/data
+    # Keep the container honest about memory: a runaway download should die,
+    # not take the host with it.
+    mem_limit: 1g

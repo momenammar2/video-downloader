@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Downloaded media and runtime data
+downloads/
+data/
+*.part
+*.ytdl
+
+# Cookies and secrets — never commit these
+cookies.txt
+*.cookies
+.env
+.env.*
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
