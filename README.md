@@ -3,7 +3,7 @@ title: Video Downloader
 emoji: 🎬
 colorFrom: indigo
 colorTo: gray
-sdk: docker
+sdk: static
 app_port: 8080
 pinned: false
 license: mit
